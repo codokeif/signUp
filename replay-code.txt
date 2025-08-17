@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign In / Sign Up || codokeif </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      background: radial-gradient(circle at 60% 40%, #a8edea 0%, #fed6e3 100%);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+    }
+    .container {
+      background: rgba(255,255,255,0.95);
+      padding: 2.7rem 2.2rem;
+      border-radius: 1.5rem;
+      box-shadow: 0 12px 40px 0 rgba(120, 120, 255, 0.18), 0 1.5px 8px 0 rgba(255, 120, 180, 0.08);
+      width: 390px;
+      max-width: 95vw;
+      display: flex;
+      flex-direction: column;
+      gap: 1.7rem;
+      position: relative;
+      overflow: hidden;
+      min-height: 540px;
+      backdrop-filter: blur(2px);
+      border: 1.5px solid #e3e3ff;
+    }
+    .form-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+        z-index: 10;
+      position: relative;
+    }
+    .form-toggle button {
+      background: none;
+      border: 1px solid rgb(204, 204, 204);
+      font-size: 1.13rem;
+      font-weight: 600;
+      color: #7f53ac;
+      cursor: pointer;
+      padding: 0.6rem 1.2rem;
+      border-radius: 1rem;
+      transition: background 0.3s cubic-bezier(.4,0,.2,1),
+       color 0.3s cubic-bezier(.4,0,.2,1), box-shadow 0.3s cubic-bezier(.4,0,.2,1);
+      position: relative;
+      letter-spacing: 0.5px;
+    }
+    .form-toggle button.active {
+      border: none;
+
+      background: linear-gradient(90deg, #7f53ac 60%, #647dee 100%);
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(120,120,255,0.13);
+      border: 1.5px solid #7f53ac;
+    }
+    .form-toggle button:not(.active):hover {
+      background: rgba(127,83,172,0.07);
+      color: #7f53ac;
+    }
+    .form-section {
+      position: absolute;
+      left: 0; top: 0; right: 0; bottom: 0;
+      width: 100%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition:
+        opacity 0.7s cubic-bezier(.4,0,.2,1),
+        transform 0.7s cubic-bezier(.4,0,.2,1);
+      will-change: opacity, transform;
+      background: rgba(255,255,255,0.98);
+      padding: 8rem 2.4rem;
+      border-radius: 1.5rem;
+      box-sizing: border-box;
+      box-shadow: 0 2px 16px rgba(120,120,255,0.07);
+    }
+    .form-section.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 2;
+      position: absolute;
+      animation: none;
+    }
+    .form-section {
+      transform: translateX(100%);
+    }
+    .form-section.active {
+      transform: translateX(0);
+    }
+    .form-section.slide-out-left {
+      transform: translateX(-100%);
+      opacity: 0;
+      transition:
+        opacity 0.7s cubic-bezier(.4,0,.2,1),
+        transform 0.7s cubic-bezier(.4,0,.2,1);
+    }
+    .form-section.slide-out-right {
+      transform: translateX(100%);
+      opacity: 0;
+      transition:
+        opacity 0.7s cubic-bezier(.4,0,.2,1),
+        transform 0.7s cubic-bezier(.4,0,.2,1);
+    }
+    .form-section.slide-in-left {
+      transform: translateX(-100%);
+      opacity: 0;
+      animation: slideInLeft 0.7s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    .form-section.slide-in-right {
+      transform: translateX(100%);
+      opacity: 0;
+      animation: slideInRight 0.7s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    @keyframes slideInLeft {
+      0% { transform: translateX(-100%); opacity: 0;}
+      100% { transform: translateX(0); opacity: 1;}
+    }
+    @keyframes slideInRight {
+      0% { transform: translateX(100%); opacity: 0;}
+      100% { transform: translateX(0); opacity: 1;}
+    }
+    .form-section h2 {
+      margin: 0 0 0.7rem 0;
+      font-size: 2.1rem;
+      color: #7f53ac;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      animation: fadeTitle 0.9s cubic-bezier(.4,0,.2,1);
+      text-shadow: 0 2px 8px rgba(127,83,172,0.08);
+    }
+    @keyframes fadeTitle {
+      0% { opacity: 0; transform: translateY(-20px);}
+      100% { opacity: 1; transform: translateY(0);}
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      animation: fadeGroup 0.9s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes fadeGroup {
+      0% { opacity: 0; transform: translateY(20px);}
+      100% { opacity: 1; transform: translateY(0);}
+    }
+    .form-group label {
+      font-size: 1.01rem;
+      color: #444;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+    }
+    .form-group input {
+      padding: 0.8rem 1.1rem;
+      border: 1.5px solid #e3e3ff;
+      border-radius: 0.8rem;
+      font-size: 1.05rem;
+      transition: border-color 0.3s cubic-bezier(.4,0,.2,1), box-shadow 0.4s cubic-bezier(.4,0,.2,1);
+      outline: none;
+      background: #f7f8fa;
+      box-shadow: 0 0 0 0 rgba(127,83,172,0.12);
+    }
+    .form-group input:focus {
+      border-color: #7f53ac;
+      background: #f3eaff;
+      box-shadow: 0 0 0 7px rgba(127,83,172,0.13);
+    }
+    .action-btn {
+      background: linear-gradient(90deg, #7f53ac 60%, #647dee 100%);
+      color: #fff;
+      border: none;
+      border-radius: 0.8rem;
+      padding: 1rem 2rem;
+      font-size: 1.13rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 12px rgba(120,120,255,0.13);
+      transition: background 0.3s cubic-bezier(.4,0,.2,1), transform 0.3s
+       cubic-bezier(.4,0,.2,1), box-shadow 0.4s cubic-bezier(.4,0,.2,1);
+      will-change: transform;
+      margin-top: 0.7rem;
+      
+      letter-spacing: 0.5px;
+    }
+    .action-btn:hover {
+      background: linear-gradient(90deg, #647dee 60%, #7f53ac 100%);
+      transform: translateY(-4px) scale(1.08);
+      box-shadow: 0 8px 32px rgba(127,83,172,0.22);
+    }
+    .forgot-link, .signup-link {
+      text-align: right;
+      font-size: 0.97rem;
+      margin-top: 0.2rem;
+    }
+    .forgot-link a, .signup-link a {
+      color: #7f53ac;
+      text-decoration: none;
+      transition: color 0.3s cubic-bezier(.4,0,.2,1);
+      font-weight: 500;
+    }
+    .forgot-link a:hover, .signup-link a:hover {
+      color: #647dee;
+      text-decoration: underline;
+    }
+    /* Subtle floating shapes for background */
+    .bg-shape {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(16px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatShape 8s ease-in-out infinite alternate;
+    }
+    .bg-shape1 {
+      width: 180px; height: 180px;
+      background: #7f53ac;
+      top: -60px; left: -60px;
+      animation-delay: 0s;
+    }
+    .bg-shape2 {
+      width: 120px; height: 120px;
+      background: #647dee;
+      bottom: -40px; right: -40px;
+      animation-delay: 2s;
+    }
+    .bg-shape3 {
+      width: 90px; height: 90px;
+      background: #fed6e3;
+      top: 60px; right: -30px;
+      animation-delay: 4s;
+    }
+    @keyframes floatShape {
+      0% { transform: translateY(0) scale(1);}
+      100% { transform: translateY(30px) scale(1.07);}
+    }
+    /* Responsive */
+    @media (max-width: 480px) {
+      .container {
+        padding: 1.2rem 0.5rem;
+        min-height: 100vw;
+        width: 98vw;
+        border-radius: 1rem;
+      }
+      .form-section {
+        padding: 1.2rem 0.5rem;
+        border-radius: 1rem;
+      }
+      .form-toggle button {
+        font-size: 1rem;
+        padding: 0.5rem 0.7rem;
+      }
+      .form-section h2 {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="bg-shape bg-shape1"></div>
+    <div class="bg-shape bg-shape2"></div>
+    <div class="bg-shape bg-shape3"></div>
+    <div class="form-toggle">
+      <button id="signupBtn" type="button">Sign Up</button>
+      <button id="signinBtn" class="active" type="button">Sign In</button>
+    </div>
+    <form class="form-section active" id="signinForm" autocomplete="on">
+      <h2>Sign In</h2>
+      <div class="form-group">
+        <label for="signin-email">Email Address</label>
+        <input type="email" id="signin-email" name="email" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="signin-password">Password</label>
+        <input type="password" id="signin-password" name="password" required autocomplete="current-password">
+      </div>
+      <div class="forgot-link">
+        <a href="#">Forgot password?</a>
+      </div>
+      <button type="submit" class="action-btn">Sign In</button>
+    </form>
+    <form class="form-section" id="signupForm" autocomplete="on">
+      <h2>Sign Up</h2>
+      <div class="form-group">
+        <label for="signup-name">Full Name</label>
+        <input type="text" id="signup-name" name="name" required autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="signup-email">Email Address</label>
+        <input type="email" id="signup-email" name="email" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="signup-password">Password</label>
+        <input type="password" id="signup-password" name="password" required autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label for="signup-confirm">Confirm Password</label>
+        <input type="password" id="signup-confirm" name="confirm" required autocomplete="new-password">
+      </div>
+      <div class="signup-link">
+        <a href="#" id="toSignin">Already have an account?</a>
+      </div>
+      <button type="submit" class="action-btn">Sign Up</button>
+    </form>
+  </div>
+  <script>
+    const signinBtn = document.getElementById('signinBtn');
+    const signupBtn = document.getElementById('signupBtn');
+    const signinForm = document.getElementById('signinForm');
+    const signupForm = document.getElementById('signupForm');
+    const toSignin = document.getElementById('toSignin');
+
+    let currentForm = signinForm;
+
+    function showForm(formToShow, formToHide, btnToActivate, btnToDeactivate, direction) {
+      btnToActivate.classList.add('active');
+      btnToDeactivate.classList.remove('active');
+
+      formToHide.classList.remove('active', 'slide-in-left', 'slide-in-right', 'slide-out-left', 'slide-out-right');
+      formToShow.classList.remove('active', 'slide-in-left', 'slide-in-right', 'slide-out-left', 'slide-out-right');
+
+      if (direction === 'left') {
+        formToHide.classList.add('slide-out-left');
+        formToShow.classList.add('slide-in-right');
+      } else {
+        formToHide.classList.add('slide-out-right');
+        formToShow.classList.add('slide-in-left');
+      }
+
+      setTimeout(() => {
+        formToHide.classList.remove('active', 'slide-in-left', 'slide-in-right', 'slide-out-left', 'slide-out-right');
+        formToShow.classList.remove('slide-in-left', 'slide-in-right', 'slide-out-left', 'slide-out-right');
+        formToShow.classList.add('active');
+        currentForm = formToShow;
+      }, 700);
+    }
+
+    signinBtn.onclick = () => {
+      if (currentForm !== signinForm) {
+        showForm(signinForm, signupForm, signinBtn, signupBtn, 'left');
+      }
+    };
+    signupBtn.onclick = () => {
+      if (currentForm !== signupForm) {
+        showForm(signupForm, signinForm, signupBtn, signinBtn, 'right');
+      }
+    };
+    toSignin.onclick = (e) => {
+      e.preventDefault();
+      signinBtn.click();
+    };
+  </script>
+</body>
+</html>
